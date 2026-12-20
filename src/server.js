@@ -25,6 +25,9 @@ async function dbRun(sql, params = []) {
 
 const app = express();
 
+// Vercel terminates TLS at the edge; trust the proxy so secure cookies work.
+app.set('trust proxy', 1);
+
 // Express 4 does not catch rejected promises from async handlers.
 const asyncHandler = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 for (const method of ['get', 'post', 'put', 'delete', 'patch', 'use']) {

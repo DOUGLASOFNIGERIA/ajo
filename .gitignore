@@ -11,3 +11,5 @@ auth-shm
 npm-debug.log
 .vercel
 *.log
+
+.vercel
