@@ -1,2 +1,27 @@
+<script>
+(function () {
+  var toggle = document.getElementById('menuToggle');
+  if (!toggle) return;
+  var overlay = document.getElementById('sidebarOverlay');
+  var sidebar = document.getElementById('appSidebar');
+
+  function setOpen(open) {
+    document.body.classList.toggle('sidebar-open', open);
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  }
+
+  toggle.addEventListener('click', function () {
+    setOpen(!document.body.classList.contains('sidebar-open'));
+  });
+  if (overlay) overlay.addEventListener('click', function () { setOpen(false); });
+  if (sidebar) sidebar.addEventListener('click', function (e) {
+    if (e.target.closest('a')) setOpen(false);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') setOpen(false);
+  });
+})();
+</script>
 </body>
 </html>

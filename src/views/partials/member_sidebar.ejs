@@ -1,4 +1,11 @@
-<aside class="sidebar">
+<div class="mobile-bar">
+  <button type="button" class="mobile-menu-btn" id="menuToggle" aria-controls="appSidebar" aria-expanded="false" aria-label="Open menu">&#9776;</button>
+  <div class="mobile-brand">Ajo</div>
+  <div class="mobile-bar-spacer"></div>
+  <div class="mobile-user"><%= currentUser.name %></div>
+</div>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<aside class="sidebar" id="appSidebar">
   <div class="brand">
     <div class="brand-mark">A</div>
     <div>
@@ -18,7 +25,7 @@
       <div class="sidebar-user"><%= currentUser.name %></div>
       <div class="sidebar-role">Member</div>
     </div>
-    <form action="/logout" method="POST" style="margin:0;">
+    <form action="/logout" method="POST" style="margin:12px 0 0;">
       <button type="submit" class="btn btn-sm" style="background:rgba(255,255,255,0.12);color:#fff;border:1px solid rgba(255,255,255,0.2);">Log out</button>
     </form>
   </div>
