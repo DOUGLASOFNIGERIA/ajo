@@ -1,0 +1,13 @@
+﻿node_modules
+.env
+data.db
+data.db-journal
+data.db-wal
+data.db-shm
+auth
+auth-journal
+auth-wal
+auth-shm
+npm-debug.log
+.vercel
+*.log

@@ -1,0 +1,255 @@
+<%- include('../partials/head') %>
+<div class="app-shell">
+  <%- include('../partials/member_sidebar', { active: 'dashboard' }) %>
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1 class="page-title">Welcome, <%= user.name.split(' ')[0] %></h1>
+        <p class="page-subtitle">Track your contributions, due dates, and payout progress.</p>
+      </div>
+      <div class="topbar-right">
+        <a class="btn btn-outline" href="/member/notifications">Notifications<% if (unreadCount > 0) { %> (<%= unreadCount %>)<% } %></a>
+      </div>
+    </div>
+    <div class="content">
+      <%- include('../partials/flash') %>
+
+      <div class="card reveal" style="border-color:#d8e8df;background:linear-gradient(135deg,#ffffff 0%,#f3faf6 100%);">
+        <div class="card-body" style="padding:18px 22px;">
+          <div class="flex-between" style="align-items:center;flex-wrap:wrap;gap:16px;">
+            <div>
+              <div style="font-size:12px;font-weight:800;letter-spacing:0.7px;color:var(--emerald);text-transform:uppercase;">Payment account</div>
+              <div style="font-size:18px;font-weight:700;color:var(--charcoal);margin-top:4px;">Send your contributions to <span style="color:var(--emerald);"><%= bank.bank_name %></span></div>
+              <div class="small muted" style="margin-top:4px;">Account: <%= bank.account_number %> &middot; <%= bank.account_name %></div>
+            </div>
+            <div class="table-actions">
+              <button type="button" class="btn btn-sm btn-outline" onclick="copyText('<%= bank.account_number %>', this)">Copy account number</button>
+              <a class="btn btn-sm btn-gold" href="/member/plans">Manage plans</a>
+            </div>
+          </div>
+          <% if (bank.account_instructions) { %><p class="small muted mb-0 mt-16"><%= bank.account_instructions %></p><% } %>
+        </div>
+      </div>
+
+      <div class="grid grid-4 section-gap" style="margin-top:18px;">
+        <div class="card stat-card reveal"><div class="card-body">
+          <div class="stat-icon gold">&#8358;</div>
+          <div class="stat-label">Expected total</div>
+          <div class="stat-value emerald"><%= fmtMoney(totals.expected) %></div>
+          <div class="stat-meta">Across your active cycles</div>
+        </div></div>
+        <div class="card stat-card reveal"><div class="card-body">
+          <div class="stat-icon soft">&#10003;</div>
+          <div class="stat-label">Total paid</div>
+          <div class="stat-value" style="color:#1f7a57;"><%= fmtMoney(totals.paid) %></div>
+          <div class="stat-meta">Confirmed contributions</div>
+        </div></div>
+        <div class="card stat-card reveal"><div class="card-body">
+          <div class="stat-icon" style="background:#fdeeee;color:#b84a4a;">&#9888;</div>
+          <div class="stat-label">Outstanding balance</div>
+          <div class="stat-value" style="color:#b84a4a;"><%= fmtMoney(totals.outstanding) %></div>
+          <div class="stat-meta">Amount remaining</div>
+        </div></div>
+        <div class="card stat-card reveal"><div class="card-body">
+          <div class="stat-icon">&#9670;</div>
+          <div class="stat-label">Next payment</div>
+          <div class="stat-value" style="font-size:22px;"><%= nextPayment ? fmtDate(nextPayment.due_date) : 'None' %></div>
+          <div class="stat-meta"><%= nextPayment ? fmtMoney(nextPayment.amount_due - nextPayment.amount_paid) + ' due' : 'You are all caught up' %></div>
+        </div></div>
+      </div>
+
+      <% if (memberships.length === 0) { %>
+        <div class="card section-gap">
+          <div class="empty-state" style="padding:50px 22px;">
+            <div class="empty-title">No contribution cycle yet</div>
+            <div>Your admin has not added you to a contribution cycle. Once added, your schedule and payment details will appear here.</div>
+          </div>
+        </div>
+      <% } %>
+
+      <% memberships.forEach(m => { 
+           const pct = m.summary.expected > 0 ? Math.min(100, Math.round((Number(m.summary.paid)/Number(m.summary.expected))*100)) : 0;
+      %>
+        <div class="card section-gap">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title"><%= m.cycle_name %></h2>
+              <p class="card-subtitle"><%= m.plan_name %> · <%= fmtMoney(m.plan_amount) %> per <%= m.frequency %> · Started <%= fmtDate(m.start_date) %></p>
+            </div>
+            <span class="badge badge-<%= m.cycle_status %>"><%= m.cycle_status %></span>
+          </div>
+          <div class="card-body">
+            <div class="grid grid-3">
+              <div>
+                <div class="kv">
+                  <div class="k">Expected</div><div class="v"><%= fmtMoney(m.summary.expected) %></div>
+                  <div class="k">Paid</div><div class="v" style="color:#1f7a57;"><%= fmtMoney(m.summary.paid) %></div>
+                  <div class="k">Outstanding</div><div class="v" style="color:#b84a4a;"><%= fmtMoney(m.summary.outstanding) %></div>
+                  <div class="k">Next due</div><div class="v"><%= m.nextDue ? fmtDate(m.nextDue.due_date) : 'Completed' %></div>
+                  <div class="k">Payout position</div><div class="v"><%= m.payout_position ? '#' + m.payout_position : '-' %></div>
+                  <div class="k">Payout status</div>
+                  <div class="v">
+                    <% if (m.payout_position) { %>
+                      <span class="badge <%= m.payout_received ? 'badge-completed' : 'badge-pending' %>"><%= m.payout_received ? 'Received' : 'Pending' %></span>
+                    <% } else { %>-<% } %>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <div style="margin-bottom:10px;font-size:13px;color:#6a7775;font-weight:600;">Cycle progress</div>
+                <div class="progress-track" style="height:12px;"><div class="progress-bar" style="width:<%= pct %>%"></div></div>
+                <div class="progress-meta"><span><%= pct %>% complete</span><span><%= m.summary.paid_count %> of <%= m.summary.total_items %> paid</span></div>
+                <div class="pill-note" style="margin-top:16px;">
+                  <%= m.summary.outstanding <= 0.001 && m.summary.total_items > 0 ? 'You have completed your contributions for this cycle.' : 'Keep up with your schedule to stay on track.' %>
+                </div>
+              </div>
+              <div>
+                <div style="margin-bottom:10px;font-size:13px;color:#6a7775;font-weight:600;">Make a payment</div>
+                <form id="pay-form-<%= m.id %>" data-membership="<%= m.id %>">
+                  <input type="hidden" name="membership_id" value="<%= m.id %>">
+                  <div class="form-group" style="margin-bottom:10px;">
+                    <label for="amount-<%= m.id %>">Amount (NGN)</label>
+                    <input class="form-control" id="amount-<%= m.id %>" name="amount" type="number" min="1" step="0.01" value="<%= m.nextDue ? (m.nextDue.amount_due - m.nextDue.amount_paid) : m.plan_amount %>" required>
+                  </div>
+                  <button type="submit" class="btn btn-primary btn-block gateway-pay-btn">Initialize secure payment</button>
+                  <div class="form-hint" id="gateway-result-<%= m.id %>">Generates a unique reference and shows the Moniepoint account securely.</div>
+                </form>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+            <h3 style="margin:0 0 12px;font-size:15px;color:var(--charcoal);">Contribution schedule</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Due date</th>
+                    <th>Amount due</th>
+                    <th>Amount paid</th>
+                    <th>Balance</th>
+                    <th>Status</th>
+                    <th>Paid on</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% m.contributions.forEach((c, idx) => { %>
+                    <tr>
+                      <td><%= idx + 1 %></td>
+                      <td><%= fmtDate(c.due_date) %></td>
+                      <td><%= fmtMoney(c.amount_due) %></td>
+                      <td><%= fmtMoney(c.amount_paid) %></td>
+                      <td><%= fmtMoney(Math.max(0, c.amount_due - c.amount_paid)) %></td>
+                      <td><span class="badge badge-<%= c.status %>"><%= c.status %></span></td>
+                      <td><%= c.paid_at ? fmtDateTime(c.paid_at) : '-' %></td>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+
+      <div class="card section-gap">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Recent payments</h2>
+            <p class="card-subtitle">Your latest confirmed payments.</p>
+          </div>
+          <a class="btn btn-sm btn-outline" href="/member/payments">View all</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>Cycle</th><th>Amount</th><th>Method</th><th>Reference</th><th>Status</th></tr></thead>
+            <tbody>
+              <% if (payments.length === 0) { %>
+                <tr><td colspan="6"><div class="empty-state"><div class="empty-title">No payments yet</div><div>Your confirmed payments will appear here.</div></div></td></tr>
+              <% } %>
+              <% payments.forEach(p => { %>
+                <tr>
+                  <td><%= fmtDateTime(p.paid_at) %></td>
+                  <td><%= p.cycle_name %></td>
+                  <td><%= fmtMoney(p.amount) %></td>
+                  <td style="text-transform:capitalize;"><%= p.method %></td>
+                  <td class="small muted"><%= p.reference %></td>
+                  <td><span class="badge badge-<%= p.status %>"><%= p.status %></span></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<script>
+function copyText(text, btn){ if(!navigator.clipboard){return;} navigator.clipboard.writeText(text).then(()=>{ const t=btn.textContent; btn.textContent='Copied!'; btn.classList.add('copied'); setTimeout(()=>{btn.textContent=t; btn.classList.remove('copied');},1400); }); }
+
+// Secure Moniepoint gateway: initialize a payment and reveal transfer details.
+document.querySelectorAll('form[id^="pay-form-"]').forEach(function(form){
+  form.addEventListener('submit', async function(e){
+    e.preventDefault();
+    const btn = form.querySelector('.gateway-pay-btn');
+    const out = document.getElementById('gateway-result-' + form.dataset.membership);
+    const amount = form.querySelector('input[name="amount"]').value;
+    if (!btn || !out) return;
+    const original = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Initializing...';
+    out.innerHTML = '<span class="muted">Contacting secure gateway...</span>';
+    try {
+      const res = await fetch('/api/gateway/payments/initialize', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ membership_id: Number(form.dataset.membership), amount: Number(amount) })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || 'Could not initialize payment.');
+      const lat = data.provider ? ' <span class="small muted">(provider ' + data.provider.latencyMs + 'ms)</span>' : '';
+      out.innerHTML =
+        '<div style="margin-top:10px;padding:12px;border:1px solid #d8e8df;border-radius:10px;background:#f6fbf8;">' +
+          '<div style="font-size:12px;font-weight:800;color:var(--emerald);letter-spacing:.5px;">TRANSFER DETAILS</div>' +
+          '<div style="margin-top:6px;font-weight:800;color:var(--charcoal);font-size:18px;">' + data.bank.accountNumber + '</div>' +
+          '<div class="small muted">' + data.bank.name + ' &middot; ' + data.bank.accountName + '</div>' +
+          '<div class="small" style="margin-top:8px;">Amount: <strong>' + Number(data.amount).toLocaleString('en-NG') + '</strong></div>' +
+          '<div class="small">Reference: <strong>' + data.reference + '</strong></div>' +
+          '<div class="small muted" style="margin-top:6px;">Narration: ' + data.narration + '</div>' +
+          '<button type="button" class="btn btn-sm btn-outline" style="margin-top:10px;" onclick="copyText(\'' + data.reference + '\', this)">Copy reference</button>' +
+          '<div class="small muted" style="margin-top:8px;">' + (data.liveReady ? 'Live gateway ready. ' : 'Awaiting live credentials. ') + 'Payment confirms automatically when received.' + lat + '</div>' +
+        '</div>';
+      if (data.providerError) {
+        out.innerHTML += '<div class="flash flash-error" style="margin-top:8px;">' + data.providerError + '</div>';
+      }
+    } catch (err) {
+      out.innerHTML = '<div class="flash flash-error">' + (err.message || 'Gateway error') + '</div>';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = original;
+    }
+  });
+});
+
+// Real-time low-latency dashboard refresh via secure gateway stream.
+(function(){
+  try {
+    const es = new EventSource('/api/gateway/stream');
+    let refreshTimer = null;
+    function scheduleRefresh(){
+      clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(()=>{
+        const el = document.querySelector('.card.stat-card');
+        if (el) el.classList.add('sync-flash');
+        setTimeout(()=>location.reload(), 450);
+      }, 250);
+    }
+    es.addEventListener('change', function(e){
+      try {
+        const data = JSON.parse(e.data || '{}');
+        if (['payment_confirmed','gateway_initialized','write'].includes(data.type)) scheduleRefresh();
+      } catch(err){}
+    });
+  } catch(e) {}
+})();
+</script>
+<%- include('../partials/foot') %>

@@ -1,0 +1,36 @@
+<%- include('../partials/head') %>
+<div class="app-shell">
+  <%- include('../partials/member_sidebar', { active: 'notifications' }) %>
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1 class="page-title">Notifications</h1>
+        <p class="page-subtitle">Payment confirmations and reminders.</p>
+      </div>
+      <div class="topbar-right">
+        <a class="btn btn-outline" href="/member">Back to dashboard</a>
+      </div>
+    </div>
+    <div class="content">
+      <%- include('../partials/flash') %>
+      <div class="card">
+        <ul class="notif-list">
+          <% if (notifications.length === 0) { %>
+            <li class="empty-state"><div class="empty-title">No notifications</div><div>You'll see payment confirmations and reminders here.</div></li>
+          <% } %>
+          <% notifications.forEach(n => { %>
+            <li class="notif-item">
+              <div class="notif-dot <%= n.is_read ? 'read' : '' %>"></div>
+              <div>
+                <div class="notif-title"><%= n.title %></div>
+                <div class="notif-msg"><%= n.message %></div>
+                <div class="notif-time"><%= fmtDateTime(n.created_at) %></div>
+              </div>
+            </li>
+          <% }) %>
+        </ul>
+      </div>
+    </div>
+  </main>
+</div>
+<%- include('../partials/foot') %>

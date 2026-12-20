@@ -1,0 +1,57 @@
+<%- include('../partials/head') %>
+<div class="app-shell">
+  <%- include('../partials/member_sidebar', { active: 'profile' }) %>
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1 class="page-title">My profile</h1>
+        <p class="page-subtitle">Your account details and password.</p>
+      </div>
+    </div>
+    <div class="content">
+      <%- include('../partials/flash') %>
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Profile details</h2>
+              <p class="card-subtitle">Contact your admin to change your name or phone number.</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="kv">
+              <div class="k">Full name</div><div class="v"><%= user.name %></div>
+              <div class="k">Phone</div><div class="v"><%= user.phone %></div>
+              <div class="k">Email</div><div class="v"><%= user.email || '-' %></div>
+              <div class="k">Member since</div><div class="v"><%= fmtDate(user.created_at) %></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Change password</h2>
+              <p class="card-subtitle">Choose a password you can remember.</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <form action="/member/profile/password" method="POST">
+              <div class="form-group">
+                <label for="current_password">Current password</label>
+                <input class="form-control" type="password" id="current_password" name="current_password" required>
+              </div>
+              <div class="form-group">
+                <label for="new_password">New password</label>
+                <input class="form-control" type="password" id="new_password" name="new_password" minlength="6" required>
+                <div class="form-hint">At least 6 characters.</div>
+              </div>
+              <button type="submit" class="btn btn-primary">Update password</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<%- include('../partials/foot') %>

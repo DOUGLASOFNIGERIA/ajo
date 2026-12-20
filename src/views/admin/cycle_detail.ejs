@@ -1,0 +1,185 @@
+<%- include('../partials/head') %>
+<div class="app-shell">
+  <%- include('../partials/admin_sidebar', { active: 'cycles' }) %>
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1 class="page-title"><%= cycle.name %></h1>
+        <p class="page-subtitle"><%= cycle.plan_name %> · <%= fmtMoney(cycle.amount) %> per <%= cycle.frequency %> · <%= cycle.duration_count %> payments · Started <%= fmtDate(cycle.start_date) %></p>
+      </div>
+      <div class="topbar-right">
+        <a class="btn btn-outline" href="/admin/cycles">Back to cycles</a>
+      </div>
+    </div>
+    <div class="content">
+      <%- include('../partials/flash') %>
+
+      <div class="grid grid-4">
+        <div class="card stat-card"><div class="card-body"><div class="stat-label">Members</div><div class="stat-value"><%= totals.memberCount %></div><div class="stat-meta">Assigned to this cycle</div></div></div>
+        <div class="card stat-card"><div class="card-body"><div class="stat-label">Expected</div><div class="stat-value emerald"><%= fmtMoney(totals.totalExpected) %></div><div class="stat-meta">Total scheduled</div></div></div>
+        <div class="card stat-card"><div class="card-body"><div class="stat-label">Received</div><div class="stat-value" style="color:#1f7a57;"><%= fmtMoney(totals.totalPaid) %></div><div class="stat-meta">Confirmed payments</div></div></div>
+        <div class="card stat-card"><div class="card-body"><div class="stat-label">Outstanding</div><div class="stat-value" style="color:#b84a4a;"><%= fmtMoney(totals.totalOutstanding) %></div><div class="stat-meta"><%= totals.completedMembers %> member(s) completed</div></div></div>
+      </div>
+
+      <div class="grid grid-2 section-gap">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Cycle settings</h2>
+              <p class="card-subtitle">Update the cycle status.</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <form action="/admin/cycles/<%= cycle.id %>/status" method="POST" class="form-inline">
+              <div class="form-group" style="min-width:220px;">
+                <label for="status">Status</label>
+                <select class="form-control" id="status" name="status">
+                  <option value="active" <%= cycle.status==='active'?'selected':'' %>>Active</option>
+                  <option value="paused" <%= cycle.status==='paused'?'selected':'' %>>Paused</option>
+                  <option value="completed" <%= cycle.status==='completed'?'selected':'' %>>Completed</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>&nbsp;</label>
+                <button type="submit" class="btn btn-primary">Update status</button>
+              </div>
+            </form>
+            <div class="divider"></div>
+            <div class="kv">
+              <div class="k">Plan</div><div class="v"><%= cycle.plan_name %></div>
+              <div class="k">Amount</div><div class="v"><%= fmtMoney(cycle.amount) %> / <%= cycle.frequency %></div>
+              <div class="k">Duration</div><div class="v"><%= cycle.duration_count %> contribution(s)</div>
+              <div class="k">Start date</div><div class="v"><%= fmtDate(cycle.start_date) %></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Add member to cycle</h2>
+              <p class="card-subtitle">This generates their contribution schedule automatically.</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <% if (availableMembers.length === 0) { %>
+              <p class="muted">All registered members are already in this cycle, or there are no members yet. <a href="/admin/members/new">Add a member</a>.</p>
+            <% } else { %>
+              <form action="/admin/cycles/<%= cycle.id %>/add-member" method="POST">
+                <div class="form-group">
+                  <label for="user_id">Member</label>
+                  <select class="form-control" id="user_id" name="user_id" required>
+                    <% availableMembers.forEach(m => { %>
+                      <option value="<%= m.id %>"><%= m.name %> (<%= m.phone %>)</option>
+                    <% }) %>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="payout_position">Payout position (optional)</label>
+                  <input class="form-control" id="payout_position" name="payout_position" type="number" min="1" step="1" placeholder="e.g. 1">
+                  <div class="form-hint">Used to show payout order for this Ajo cycle.</div>
+                </div>
+                <button type="submit" class="btn btn-primary">Add member & generate schedule</button>
+              </form>
+            <% } %>
+          </div>
+        </div>
+      </div>
+
+      <div class="card section-gap">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Members in this cycle</h2>
+            <p class="card-subtitle">Track contribution progress, balances, and payout status.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Member</th>
+                <th>Expected</th>
+                <th>Paid</th>
+                <th>Outstanding</th>
+                <th>Progress</th>
+                <th>Next due</th>
+                <th>Payout</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if (members.length === 0) { %>
+                <tr><td colspan="8"><div class="empty-state"><div class="empty-title">No members in this cycle</div><div>Add members to generate their schedules.</div></div></td></tr>
+              <% } %>
+              <% members.forEach(m => { 
+                   const pct = m.summary.expected > 0 ? Math.min(100, Math.round((Number(m.summary.paid)/Number(m.summary.expected))*100)) : 0;
+              %>
+                <tr>
+                  <td>
+                    <strong><a href="/admin/members/<%= m.user_id %>"><%= m.name %></a></strong>
+                    <div class="small muted"><%= m.phone %></div>
+                  </td>
+                  <td><%= fmtMoney(m.summary.expected) %></td>
+                  <td style="color:#1f7a57;"><%= fmtMoney(m.summary.paid) %></td>
+                  <td style="color:#b84a4a;"><%= fmtMoney(m.summary.outstanding) %></td>
+                  <td style="min-width:160px;">
+                    <div class="progress-track"><div class="progress-bar" style="width:<%= pct %>%"></div></div>
+                    <div class="progress-meta"><span><%= pct %>%</span><span><%= m.summary.paid_count %>/<%= m.summary.total_items %> paid</span></div>
+                  </td>
+                  <td>
+                    <% if (m.nextDue) { %>
+                      <%= fmtDate(m.nextDue.due_date) %>
+                      <div class="small"><span class="badge badge-<%= m.nextDue.status %>"><%= m.nextDue.status %></span></div>
+                    <% } else { %>
+                      <span class="badge badge-completed">Completed</span>
+                    <% } %>
+                  </td>
+                  <td>
+                    <div class="small muted">Position: <%= m.payout_position || '-' %></div>
+                    <form action="/admin/cycles/<%= cycle.id %>/members/<%= m.membership_id %>/payout" method="POST" style="margin-top:6px;">
+                      <button type="submit" class="btn btn-sm <%= m.payout_received ? 'btn-gold' : 'btn-outline' %>"><%= m.payout_received ? 'Payout received' : 'Mark payout received' %></button>
+                    </form>
+                  </td>
+                  <td>
+                    <form action="/admin/cycles/<%= cycle.id %>/members/<%= m.membership_id %>/remove" method="POST" style="margin:0;" onsubmit="return confirm('Remove this member from the cycle? Their schedule and payment records for this cycle will be deleted.');">
+                      <button type="submit" class="btn btn-sm btn-danger">Remove</button>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card section-gap">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Recent payments (this cycle)</h2>
+            <p class="card-subtitle">Confirmed payments from members in this cycle.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>Member</th><th>Amount</th><th>Method</th><th>Reference</th></tr></thead>
+            <tbody>
+              <% if (payments.length === 0) { %>
+                <tr><td colspan="5"><div class="empty-state"><div class="empty-title">No payments yet</div></div></td></tr>
+              <% } %>
+              <% payments.forEach(p => { %>
+                <tr>
+                  <td><%= fmtDateTime(p.paid_at) %></td>
+                  <td><%= p.member_name %></td>
+                  <td><%= fmtMoney(p.amount) %></td>
+                  <td style="text-transform:capitalize;"><%= p.method %></td>
+                  <td class="small muted"><%= p.reference %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<%- include('../partials/foot') %>

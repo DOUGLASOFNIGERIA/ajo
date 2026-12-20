@@ -1,0 +1,154 @@
+<%- include('../partials/head') %>
+<div class="app-shell">
+  <%- include('../partials/member_sidebar', { active: 'plans' }) %>
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1 class="page-title">Contribution plans</h1>
+        <p class="page-subtitle">Available Ajo plans. Your admin can add you to a cycle based on a plan.</p>
+      </div>
+      <div class="topbar-right">
+        <a class="btn btn-outline" href="/member">Back to dashboard</a>
+      </div>
+    </div>
+    <div class="content">
+      <%- include('../partials/flash') %>
+
+      <div class="grid grid-2 section-gap" style="margin-top:0;">
+        <div class="card reveal">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Create your own plan</h2>
+              <p class="card-subtitle">Set the amount, frequency, and duration that fits you.</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <form action="/member/plans/create" method="POST">
+              <div class="form-group">
+                <label for="name">Plan name</label>
+                <input class="form-control" id="name" name="name" placeholder="e.g. My Monthly Savings" required>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="amount">Amount per contribution (NGN)</label>
+                  <input class="form-control" id="amount" name="amount" type="number" min="1" step="0.01" required>
+                </div>
+                <div class="form-group">
+                  <label for="frequency">Frequency</label>
+                  <select class="form-control" id="frequency" name="frequency">
+                    <option value="daily">Daily</option>
+                    <option value="weekly">Weekly</option>
+                    <option value="monthly" selected>Monthly</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="duration_count">Number of payments</label>
+                  <input class="form-control" id="duration_count" name="duration_count" type="number" min="1" step="1" value="12" required>
+                </div>
+                <div class="form-group">
+                  <label for="description">Note (optional)</label>
+                  <input class="form-control" id="description" name="description" placeholder="Personal savings goal">
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary">Create plan & start schedule</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card reveal">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Pay to Moniepoint</h2>
+              <p class="card-subtitle">Send your contribution to this account. Your admin will confirm payments automatically when connected.</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="bank-card">
+              <div class="bank-card-top">
+                <div>
+                  <div class="bank-label">Bank</div>
+                  <div class="bank-name"><%= bank.bank_name %></div>
+                </div>
+                <div class="bank-badge">Safe transfer</div>
+              </div>
+              <div class="bank-account-number"><%= bank.account_number %></div>
+              <div class="bank-account-name"><%= bank.account_name %></div>
+              <div class="bank-copy-row">
+                <button type="button" class="btn btn-sm btn-outline" onclick="copyText('<%= bank.account_number %>', this)">Copy account number</button>
+                <span class="small muted">Use your name/phone as narration</span>
+              </div>
+            </div>
+            <p class="small muted" style="margin-top:14px;"><%= bank.account_instructions %></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-gap">
+        <div class="flex-between" style="margin-bottom:14px;">
+          <div>
+            <h2 class="card-title" style="margin:0;">Available plans</h2>
+            <p class="small muted" style="margin:4px 0 0;">Choose an existing plan or create your own above.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-3">
+        <% if (plans.length === 0) { %>
+          <div class="card" style="grid-column:1/-1;">
+            <div class="empty-state">
+              <div class="empty-title">No plans available yet</div>
+              <div>When your admin creates contribution plans, they will appear here.</div>
+            </div>
+          </div>
+        <% } %>
+        <% plans.forEach(p => { %>
+          <div class="card">
+            <div class="card-body">
+              <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;">
+                <div>
+                  <div style="font-size:12px;color:#6a7775;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;">Plan</div>
+                  <h2 style="margin:6px 0 4px;font-size:22px;color:var(--charcoal);"><%= p.name %></h2>
+                </div>
+                <span class="badge <%= p.active_cycles > 0 ? 'badge-active' : 'badge-pending' %>"><%= p.active_cycles > 0 ? 'Active cycles' : 'Available' %></span>
+              </div>
+              <div style="margin:18px 0 14px;">
+                <div style="font-size:30px;font-weight:800;color:var(--emerald);line-height:1;"><%= fmtMoney(p.amount) %></div>
+                <div class="small muted" style="margin-top:6px;">per <%= p.frequency %> · <%= p.duration_count %> payment(s)</div>
+              </div>
+              <div class="divider"></div>
+              <div class="kv" style="grid-template-columns:110px 1fr;">
+                <div class="k">Frequency</div><div class="v" style="text-transform:capitalize;"><%= p.frequency %></div>
+                <div class="k">Duration</div><div class="v"><%= p.duration_count %> contributions</div>
+                <div class="k">Total</div><div class="v"><%= fmtMoney(Number(p.amount) * Number(p.duration_count)) %></div>
+              </div>
+              <% if (p.description) { %>
+                <p class="small muted" style="margin:14px 0 0;"><%= p.description %></p>
+              <% } %>
+              <form action="/member/plans/<%= p.id %>/join" method="POST" style="margin-top:18px;">
+                <button type="submit" class="btn btn-primary btn-block">Select this plan</button>
+              </form>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+
+      <div class="card section-gap">
+        <div class="card-body">
+          <div class="flex-between" style="align-items:flex-start; flex-wrap:wrap;">
+            <div>
+              <h2 class="card-title" style="margin-bottom:6px;">How it works</h2>
+              <p class="small muted" style="margin:0;max-width:760px;">Choose the plan you prefer and inform your admin. Once the admin adds you to a cycle, your schedule, due dates, payment history, outstanding balance, and payout progress will appear on your dashboard automatically.</p>
+            </div>
+            <div class="pill-note">Payments are confirmed automatically</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<script>
+function copyText(text, btn){ if(!navigator.clipboard){return;} navigator.clipboard.writeText(text).then(()=>{ const t=btn.textContent; btn.textContent='Copied!'; btn.classList.add('copied'); setTimeout(()=>{btn.textContent=t; btn.classList.remove('copied');},1400); }); }
+</script>
+<%- include('../partials/foot') %>

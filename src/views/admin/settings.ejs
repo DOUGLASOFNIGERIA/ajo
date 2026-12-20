@@ -1,0 +1,83 @@
+<%- include('../partials/head') %>
+<div class="app-shell">
+  <%- include('../partials/admin_sidebar', { active: 'settings' }) %>
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1 class="page-title">Settings</h1>
+        <p class="page-subtitle">Manage the Moniepoint bank details members use for contributions.</p>
+      </div>
+    </div>
+    <div class="content">
+      <%- include('../partials/flash') %>
+
+      <div class="grid grid-2">
+        <div class="card reveal">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Moniepoint account details</h2>
+              <p class="card-subtitle">These details are shown to members on their dashboard and plans page.</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <form action="/admin/settings/bank" method="POST">
+              <div class="form-group">
+                <label for="bank_name">Bank name</label>
+                <input class="form-control" id="bank_name" name="bank_name" value="<%= bank.bank_name %>" placeholder="Moniepoint" required>
+              </div>
+              <div class="form-group">
+                <label for="bank_code">Bank code (optional, for live transfers)</label>
+                <input class="form-control" id="bank_code" name="bank_code" value="<%= bank.bank_code || '' %>" placeholder="Moniepoint bank code">
+                <div class="form-hint">Used only when live Moniepoint credentials are configured.</div>
+              </div>
+              <div class="form-group">
+                <label for="account_name">Account name</label>
+                <input class="form-control" id="account_name" name="account_name" value="<%= bank.account_name %>" placeholder="Account name" required>
+              </div>
+              <div class="form-group">
+                <label for="account_number">Account number</label>
+                <input class="form-control" id="account_number" name="account_number" value="<%= bank.account_number %>" placeholder="0000000000" required>
+              </div>
+              <div class="form-group">
+                <label for="account_instructions">Payment instructions (shown to members)</label>
+                <textarea class="form-control" id="account_instructions" name="account_instructions" rows="4" placeholder="How members should pay..."><%= bank.account_instructions %></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary">Save bank details</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card reveal">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Member preview</h2>
+              <p class="card-subtitle">How members will see the payment account.</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="bank-card">
+              <div class="bank-card-top">
+                <div>
+                  <div class="bank-label">Send contributions to</div>
+                  <div class="bank-name"><%= bank.bank_name %></div>
+                </div>
+                <div class="bank-badge">Moniepoint</div>
+              </div>
+              <div class="bank-account-number" id="previewAcct"><%= bank.account_number %></div>
+              <div class="bank-account-name"><%= bank.account_name %></div>
+              <div class="bank-copy-row">
+                <button type="button" class="btn btn-sm btn-outline" onclick="copyText('<%= bank.account_number %>', this)">Copy account number</button>
+              </div>
+            </div>
+            <p class="small muted" style="margin-top:14px;"><%= bank.account_instructions %></p>
+            <div class="pill-note mt-16">Tip: update this when your Moniepoint details are ready.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<script>
+function copyText(text, btn){ if(!navigator.clipboard){return;} navigator.clipboard.writeText(text).then(()=>{ const t=btn.textContent; btn.textContent='Copied!'; btn.classList.add('copied'); setTimeout(()=>{btn.textContent=t; btn.classList.remove('copied');},1400); }); }
+</script>
+<%- include('../partials/foot') %>

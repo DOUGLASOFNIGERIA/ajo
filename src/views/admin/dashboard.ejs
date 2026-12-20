@@ -1,0 +1,179 @@
+<%- include('../partials/head') %>
+<div class="app-shell">
+  <%- include('../partials/admin_sidebar', { active: 'dashboard' }) %>
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1 class="page-title">Dashboard</h1>
+        <p class="page-subtitle">Overview of members, contributions, and payouts at a glance.</p>
+      </div>
+      <div class="topbar-right">
+        <form action="/admin/reminders/run" method="POST" style="margin:0;">
+          <button type="submit" class="btn btn-outline">Send due reminders</button>
+        </form>
+        <a class="btn btn-primary" href="/admin/members/new">+ Add member</a>
+      </div>
+    </div>
+
+    <div class="content">
+      <%- include('../partials/flash') %>
+
+      <div class="grid grid-4">
+        <div class="card stat-card">
+          <div class="card-body">
+            <div class="stat-icon">&#9679;</div>
+            <div class="stat-label">Total members</div>
+            <div class="stat-value"><%= totals.member_count %></div>
+            <div class="stat-meta"><%= totals.active_cycles %> active cycle(s)</div>
+          </div>
+        </div>
+        <div class="card stat-card">
+          <div class="card-body">
+            <div class="stat-icon gold">&#8358;</div>
+            <div class="stat-label">Expected contributions</div>
+            <div class="stat-value emerald"><%= fmtMoney(totals.expected) %></div>
+            <div class="stat-meta">Across all schedules</div>
+          </div>
+        </div>
+        <div class="card stat-card">
+          <div class="card-body">
+            <div class="stat-icon soft">&#10003;</div>
+            <div class="stat-label">Total received</div>
+            <div class="stat-value" style="color:#1f7a57;"><%= fmtMoney(totals.received) %></div>
+            <div class="stat-meta">Confirmed payments</div>
+          </div>
+        </div>
+        <div class="card stat-card">
+          <div class="card-body">
+            <div class="stat-icon" style="background:#fdeeee;color:#b84a4a;">&#9888;</div>
+            <div class="stat-label">Outstanding balance</div>
+            <div class="stat-value" style="color:#b84a4a;"><%= fmtMoney(totals.outstanding) %></div>
+            <div class="stat-meta"><%= completedMembers %> member(s) fully paid</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-2 section-gap">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Recent payments</h2>
+              <p class="card-subtitle">Latest confirmed transactions across all members.</p>
+            </div>
+            <a class="btn btn-sm btn-outline" href="/admin/payments">View all</a>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Member</th>
+                  <th>Cycle</th>
+                  <th>Amount</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if (recentPayments.length === 0) { %>
+                  <tr><td colspan="5"><div class="empty-state"><div class="empty-title">No payments yet</div><div>Payments will appear here when recorded or auto-confirmed.</div></div></td></tr>
+                <% } %>
+                <% recentPayments.forEach(p => { %>
+                  <tr>
+                    <td><strong><%= p.member_name %></strong><div class="small muted"><%= p.reference %></div></td>
+                    <td><%= p.cycle_name %></td>
+                    <td><%= fmtMoney(p.amount) %></td>
+                    <td><%= fmtDateTime(p.paid_at) %></td>
+                    <td><span class="badge badge-<%= p.status %>"><%= p.status %></span></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Upcoming & overdue dues</h2>
+              <p class="card-subtitle">Contributions that need attention.</p>
+            </div>
+            <a class="btn btn-sm btn-outline" href="/admin/cycles">Manage cycles</a>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Member</th>
+                  <th>Due date</th>
+                  <th>Balance</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if (dueSoon.length === 0) { %>
+                  <tr><td colspan="4"><div class="empty-state"><div class="empty-title">All caught up</div><div>No pending contributions right now.</div></div></td></tr>
+                <% } %>
+                <% dueSoon.forEach(d => { %>
+                  <tr>
+                    <td><strong><%= d.member_name %></strong><div class="small muted"><%= d.cycle_name %></div></td>
+                    <td><%= fmtDate(d.due_date) %></td>
+                    <td><%= fmtMoney(d.amount_due - d.amount_paid) %></td>
+                    <td><span class="badge badge-<%= d.status %>"><%= d.status %></span></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card section-gap">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Admin notifications</h2>
+            <p class="card-subtitle">Payment confirmations and system activity. <%= unreadCount %> unread.</p>
+          </div>
+          <a class="btn btn-sm btn-outline" href="/admin/notifications">Open notifications</a>
+        </div>
+        <ul class="notif-list">
+          <% if (notifications.length === 0) { %>
+            <li class="empty-state"><div class="empty-title">No notifications</div><div>Activity will show up here.</div></li>
+          <% } %>
+          <% notifications.forEach(n => { %>
+            <li class="notif-item">
+              <div class="notif-dot <%= n.is_read ? 'read' : '' %>"></div>
+              <div>
+                <div class="notif-title"><%= n.title %></div>
+                <div class="notif-msg"><%= n.message %></div>
+                <div class="notif-time"><%= fmtDateTime(n.created_at) %></div>
+              </div>
+            </li>
+          <% }) %>
+        </ul>
+      </div>
+    </div>
+  </main>
+</div>
+<script>
+(function(){
+  try {
+    const es = new EventSource('/api/gateway/stream');
+    let refreshTimer = null;
+    function scheduleRefresh(){
+      clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(()=>{
+        const el = document.querySelector('.card.stat-card');
+        if (el) el.classList.add('sync-flash');
+        setTimeout(()=>location.reload(), 450);
+      }, 250);
+    }
+    es.addEventListener('change', function(e){
+      try {
+        const data = JSON.parse(e.data || '{}');
+        if (['payment_confirmed','gateway_initialized','write'].includes(data.type)) scheduleRefresh();
+      } catch(err){}
+    });
+  } catch(e) {}
+})();
+</script>
+<%- include('../partials/foot') %>

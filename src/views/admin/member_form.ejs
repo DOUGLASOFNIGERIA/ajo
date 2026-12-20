@@ -1,0 +1,55 @@
+<%- include('../partials/head') %>
+<div class="app-shell">
+  <%- include('../partials/admin_sidebar', { active: 'members' }) %>
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1 class="page-title"><%= member ? 'Edit member' : 'Add member' %></h1>
+        <p class="page-subtitle"><%= member ? 'Update member details and account access.' : 'Create a member account and contribution profile.' %></p>
+      </div>
+      <div class="topbar-right">
+        <a class="btn btn-outline" href="/admin/members">Back to members</a>
+      </div>
+    </div>
+    <div class="content">
+      <% if (error) { %><div class="flash flash-error"><%= error %></div><% } %>
+      <div class="card" style="max-width: 760px;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Member details</h2>
+            <p class="card-subtitle">The phone number is used for login and for matching automatic payment confirmations.</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <form action="<%= member ? '/admin/members/' + member.id + '/edit' : '/admin/members/new' %>" method="POST">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="name">Full name</label>
+                <input class="form-control" id="name" name="name" value="<%= member ? member.name : '' %>" required>
+              </div>
+              <div class="form-group">
+                <label for="phone">Phone number</label>
+                <input class="form-control" id="phone" name="phone" value="<%= member ? member.phone : '' %>" placeholder="08012345678" required>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="email">Email (optional)</label>
+                <input class="form-control" id="email" name="email" type="email" value="<%= member && member.email ? member.email : '' %>" placeholder="name@example.com">
+              </div>
+              <div class="form-group">
+                <label for="password">Password <%= member ? '(leave blank to keep current)' : '' %></label>
+                <input class="form-control" id="password" name="password" type="password" <%= member ? '' : 'required' %> minlength="6" placeholder="<%= member ? 'New password (optional)' : 'Minimum 6 characters' %>">
+              </div>
+            </div>
+            <div style="display:flex; gap:10px; margin-top:8px;">
+              <button type="submit" class="btn btn-primary"><%= member ? 'Save changes' : 'Create member' %></button>
+              <a class="btn btn-outline" href="/admin/members">Cancel</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<%- include('../partials/foot') %>

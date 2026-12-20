@@ -1,0 +1,66 @@
+<%- include('../partials/head') %>
+<div class="app-shell">
+  <%- include('../partials/admin_sidebar', { active: 'members' }) %>
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1 class="page-title">Members</h1>
+        <p class="page-subtitle">Manage registered members and their contribution accounts.</p>
+      </div>
+      <div class="topbar-right">
+        <a class="btn btn-primary" href="/admin/members/new">+ Add member</a>
+      </div>
+    </div>
+    <div class="content">
+      <%- include('../partials/flash') %>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">All members</h2>
+            <p class="card-subtitle">Each member can log in with their phone number and password.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th>Cycles</th>
+                <th>Total paid</th>
+                <th>Joined</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if (members.length === 0) { %>
+                <tr><td colspan="7"><div class="empty-state"><div class="empty-title">No members yet</div><div>Add your first member to start tracking contributions.</div></div></td></tr>
+              <% } %>
+              <% members.forEach(m => { %>
+                <tr>
+                  <td><strong><a href="/admin/members/<%= m.id %>"><%= m.name %></a></strong></td>
+                  <td><%= m.phone %></td>
+                  <td><%= m.email || '-' %></td>
+                  <td><%= m.cycle_count %></td>
+                  <td><%= fmtMoney(m.total_paid) %></td>
+                  <td><%= fmtDate(m.created_at) %></td>
+                  <td>
+                    <div class="table-actions">
+                      <a class="btn btn-sm btn-outline" href="/admin/members/<%= m.id %>">View</a>
+                      <a class="btn btn-sm btn-gold" href="/admin/members/<%= m.id %>/edit">Edit</a>
+                      <form action="/admin/members/<%= m.id %>/delete" method="POST" style="margin:0;" onsubmit="return confirm('Remove this member? Their payment records will also be removed.');">
+                        <button type="submit" class="btn btn-sm btn-danger">Remove</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<%- include('../partials/foot') %>

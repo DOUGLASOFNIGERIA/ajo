@@ -1,0 +1,98 @@
+<%- include('../partials/head') %>
+<div class="app-shell">
+  <%- include('../partials/admin_sidebar', { active: 'cycles' }) %>
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1 class="page-title">Contribution cycles</h1>
+        <p class="page-subtitle">Create cycles, assign members, and track payout schedules.</p>
+      </div>
+    </div>
+    <div class="content">
+      <%- include('../partials/flash') %>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Create cycle</h2>
+              <p class="card-subtitle">A cycle applies a plan to a group of members with a start date.</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <% if (plans.length === 0) { %>
+              <div class="flash flash-error" style="margin-bottom:0;">Create a contribution plan first before starting a cycle. <a href="/admin/plans">Go to plans</a>.</div>
+            <% } else { %>
+            <form action="/admin/cycles" method="POST">
+              <div class="form-group">
+                <label for="name">Cycle name</label>
+                <input class="form-control" id="name" name="name" placeholder="e.g. Ajo Group A - 2026" required>
+              </div>
+              <div class="form-group">
+                <label for="plan_id">Contribution plan</label>
+                <select class="form-control" id="plan_id" name="plan_id" required>
+                  <% plans.forEach(p => { %>
+                    <option value="<%= p.id %>"><%= p.name %> — <%= fmtMoney(p.amount) %> / <%= p.frequency %> (<%= p.duration_count %> payments)</option>
+                  <% }) %>
+                </select>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="start_date">Start date</label>
+                  <input class="form-control" id="start_date" name="start_date" type="date" required>
+                </div>
+                <div class="form-group">
+                  <label for="status">Status</label>
+                  <select class="form-control" id="status" name="status">
+                    <option value="active" selected>Active</option>
+                    <option value="paused">Paused</option>
+                    <option value="completed">Completed</option>
+                  </select>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary">Create cycle</button>
+            </form>
+            <% } %>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">All cycles</h2>
+              <p class="card-subtitle">Open a cycle to assign members and track progress.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Cycle</th>
+                  <th>Plan</th>
+                  <th>Members</th>
+                  <th>Start</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if (cycles.length === 0) { %>
+                  <tr><td colspan="5"><div class="empty-state"><div class="empty-title">No cycles yet</div><div>Create a cycle to begin tracking contributions.</div></div></td></tr>
+                <% } %>
+                <% cycles.forEach(c => { %>
+                  <tr>
+                    <td><strong><a href="/admin/cycles/<%= c.id %>"><%= c.name %></a></strong></td>
+                    <td><%= c.plan_name %><div class="small muted"><%= fmtMoney(c.amount) %> / <%= c.frequency %></div></td>
+                    <td><%= c.member_count %></td>
+                    <td><%= fmtDate(c.start_date) %></td>
+                    <td><span class="badge badge-<%= c.status %>"><%= c.status %></span></td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<%- include('../partials/foot') %>

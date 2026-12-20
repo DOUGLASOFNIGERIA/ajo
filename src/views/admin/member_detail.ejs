@@ -1,0 +1,150 @@
+<%- include('../partials/head') %>
+<div class="app-shell">
+  <%- include('../partials/admin_sidebar', { active: 'members' }) %>
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1 class="page-title"><%= member.name %></h1>
+        <p class="page-subtitle">Member profile, contribution schedules, and payment history.</p>
+      </div>
+      <div class="topbar-right">
+        <a class="btn btn-gold" href="/admin/members/<%= member.id %>/edit">Edit member</a>
+        <a class="btn btn-outline" href="/admin/members">Back</a>
+      </div>
+    </div>
+    <div class="content">
+      <%- include('../partials/flash') %>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Profile</h2>
+              <p class="card-subtitle">Member account details.</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="kv">
+              <div class="k">Full name</div><div class="v"><%= member.name %></div>
+              <div class="k">Phone</div><div class="v"><%= member.phone %></div>
+              <div class="k">Email</div><div class="v"><%= member.email || '-' %></div>
+              <div class="k">Joined</div><div class="v"><%= fmtDate(member.created_at) %></div>
+              <div class="k">Role</div><div class="v" style="text-transform:capitalize;"><%= member.role %></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Summary</h2>
+              <p class="card-subtitle">All cycles combined.</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <%
+              const totalExpected = memberships.reduce((a,m)=>a+Number(m.summary.expected||0),0);
+              const totalPaid = memberships.reduce((a,m)=>a+Number(m.summary.paid||0),0);
+              const totalOutstanding = memberships.reduce((a,m)=>a+Number(m.summary.outstanding||0),0);
+            %>
+            <div class="kv">
+              <div class="k">Expected</div><div class="v"><%= fmtMoney(totalExpected) %></div>
+              <div class="k">Paid</div><div class="v" style="color:#1f7a57;"><%= fmtMoney(totalPaid) %></div>
+              <div class="k">Outstanding</div><div class="v" style="color:#b84a4a;"><%= fmtMoney(totalOutstanding) %></div>
+              <div class="k">Cycles</div><div class="v"><%= memberships.length %></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card section-gap">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Contribution cycles</h2>
+            <p class="card-subtitle">Schedules, balances, and payout status for this member.</p>
+          </div>
+          <a class="btn btn-sm btn-outline" href="/admin/cycles">Manage cycles</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Cycle</th>
+                <th>Plan</th>
+                <th>Expected</th>
+                <th>Paid</th>
+                <th>Outstanding</th>
+                <th>Next due</th>
+                <th>Payout</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if (memberships.length === 0) { %>
+                <tr><td colspan="8"><div class="empty-state"><div class="empty-title">No cycle assigned</div><div>Add this member to a cycle from the cycle page.</div></div></td></tr>
+              <% } %>
+              <% memberships.forEach(m => { %>
+                <tr>
+                  <td><strong><a href="/admin/cycles/<%= m.cycle_id %>"><%= m.cycle_name %></a></strong></td>
+                  <td><%= m.plan_name %><div class="small muted"><%= fmtMoney(m.plan_amount) %> / <%= m.frequency %></div></td>
+                  <td><%= fmtMoney(m.summary.expected) %></td>
+                  <td style="color:#1f7a57;"><%= fmtMoney(m.summary.paid) %></td>
+                  <td style="color:#b84a4a;"><%= fmtMoney(m.summary.outstanding) %></td>
+                  <td><%= m.nextDue ? fmtDate(m.nextDue.due_date) : 'Completed' %></td>
+                  <td>
+                    <% if (m.payout_position) { %>
+                      <span class="small">#<%= m.payout_position %></span>
+                      <span class="badge <%= m.payout_received ? 'badge-completed' : 'badge-pending' %>"><%= m.payout_received ? 'Received' : 'Pending' %></span>
+                    <% } else { %>
+                      <span class="muted">-</span>
+                    <% } %>
+                  </td>
+                  <td><span class="badge badge-<%= m.cycle_status %>"><%= m.cycle_status %></span></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card section-gap">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Payment history</h2>
+            <p class="card-subtitle">Confirmed payments for this member.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Cycle</th>
+                <th>Amount</th>
+                <th>Method</th>
+                <th>Reference</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if (payments.length === 0) { %>
+                <tr><td colspan="6"><div class="empty-state"><div class="empty-title">No payments recorded</div></div></td></tr>
+              <% } %>
+              <% payments.forEach(p => { %>
+                <tr>
+                  <td><%= fmtDateTime(p.paid_at) %></td>
+                  <td><%= p.cycle_name %></td>
+                  <td><%= fmtMoney(p.amount) %></td>
+                  <td style="text-transform:capitalize;"><%= p.method %></td>
+                  <td><span class="small muted"><%= p.reference %></span></td>
+                  <td><span class="badge badge-<%= p.status %>"><%= p.status %></span></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<%- include('../partials/foot') %>

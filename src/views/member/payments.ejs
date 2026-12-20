@@ -1,0 +1,52 @@
+<%- include('../partials/head') %>
+<div class="app-shell">
+  <%- include('../partials/member_sidebar', { active: 'payments' }) %>
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1 class="page-title">Payment history</h1>
+        <p class="page-subtitle">All your confirmed contribution payments.</p>
+      </div>
+      <div class="topbar-right">
+        <a class="btn btn-outline" href="/member">Back to dashboard</a>
+      </div>
+    </div>
+    <div class="content">
+      <%- include('../partials/flash') %>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Cycle</th>
+                <th>Amount</th>
+                <th>Method</th>
+                <th>Reference</th>
+                <th>Status</th>
+                <th>Note</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if (payments.length === 0) { %>
+                <tr><td colspan="7"><div class="empty-state"><div class="empty-title">No payments yet</div><div>When you make a payment, it will show here.</div></div></td></tr>
+              <% } %>
+              <% payments.forEach(p => { %>
+                <tr>
+                  <td><%= fmtDateTime(p.paid_at) %></td>
+                  <td><%= p.cycle_name %></td>
+                  <td><%= fmtMoney(p.amount) %></td>
+                  <td style="text-transform:capitalize;"><%= p.method %></td>
+                  <td class="small muted"><%= p.reference %></td>
+                  <td><span class="badge badge-<%= p.status %>"><%= p.status %></span></td>
+                  <td class="small muted"><%= p.note || '-' %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<%- include('../partials/foot') %>

@@ -1,0 +1,164 @@
+<%- include('../partials/head') %>
+<div class="app-shell">
+  <%- include('../partials/admin_sidebar', { active: 'payments' }) %>
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1 class="page-title">Payments</h1>
+        <p class="page-subtitle">Review payment history and record/confirm payments.</p>
+      </div>
+    </div>
+    <div class="content">
+      <%- include('../partials/flash') %>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Record / confirm a payment</h2>
+              <p class="card-subtitle">Use this for manual confirmation. For automatic confirmation, use the webhook endpoint below.</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <form action="/admin/payments/record" method="POST">
+              <div class="form-group">
+                <label for="user_id">Member</label>
+                <select class="form-control" id="user_id" name="user_id" required>
+                  <option value="">Select member...</option>
+                  <% members.forEach(m => { %>
+                    <option value="<%= m.id %>"><%= m.name %> (<%= m.phone %>)</option>
+                  <% }) %>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="membership_id">Cycle / membership</label>
+                <select class="form-control" id="membership_id" name="membership_id" required>
+                  <option value="">Select a member first...</option>
+                </select>
+                <div class="form-hint">The payment will be applied to the oldest unpaid contribution in this cycle.</div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="amount">Amount (NGN)</label>
+                  <input class="form-control" id="amount" name="amount" type="number" min="1" step="0.01" required>
+                </div>
+                <div class="form-group">
+                  <label for="method">Method</label>
+                  <select class="form-control" id="method" name="method">
+                    <option value="transfer">Bank transfer</option>
+                    <option value="cash">Cash</option>
+                    <option value="gateway">Gateway</option>
+                    <option value="card">Card</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="reference">Reference (optional)</label>
+                  <input class="form-control" id="reference" name="reference" placeholder="Leave blank to auto-generate">
+                </div>
+                <div class="form-group">
+                  <label for="note">Note (optional)</label>
+                  <input class="form-control" id="note" name="note" placeholder="e.g. Transfer confirmed">
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary">Confirm & record payment</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Automatic payment confirmation</h2>
+              <p class="card-subtitle">Connect your payment provider to confirm payments without manual ticks.</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <p class="small muted" style="margin-top:0;">This app includes a webhook endpoint you can point a payment gateway (Paystack, Flutterwave, bank webhook, etc.) to. When a payment notification arrives, the app verifies the secret, finds the member, records the payment, updates the contribution, and sends notifications.</p>
+            <div style="background:#f7faf8;border:1px solid #e3ece8;border-radius:10px;padding:14px;font-size:13px;">
+              <div style="font-weight:700;color:var(--emerald);margin-bottom:8px;">Webhook endpoint</div>
+              <code style="display:block;word-break:break-all;color:#3e4b49;">POST /api/payments/webhook</code>
+              <div style="margin-top:10px;font-weight:700;color:var(--emerald);margin-bottom:6px;">Headers</div>
+              <code style="display:block;word-break:break-all;color:#3e4b49;">x-ajo-webhook-secret: YOUR_WEBHOOK_SECRET</code>
+              <div style="margin-top:10px;font-weight:700;color:var(--emerald);margin-bottom:6px;">JSON body example</div>
+<pre style="margin:0;white-space:pre-wrap;color:#3e4b49;font-family:Consolas,monospace;font-size:12px;">{
+  "phone": "08012345678",
+  "amount": 10000,
+  "reference": "GATEWAY-REF-123",
+  "method": "gateway",
+  "note": "Paystack transfer"
+}</pre>
+            </div>
+            <p class="small muted mt-16 mb-0">Set <code>WEBHOOK_SECRET</code> in your <code>.env</code> before using this in production. The built-in "Make payment" button on the member dashboard also auto-confirms for demo/local use.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card section-gap">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Payment history</h2>
+            <p class="card-subtitle">All confirmed payment records.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Member</th>
+                <th>Cycle</th>
+                <th>Amount</th>
+                <th>Method</th>
+                <th>Reference</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if (payments.length === 0) { %>
+                <tr><td colspan="7"><div class="empty-state"><div class="empty-title">No payments yet</div><div>Recorded and auto-confirmed payments will appear here.</div></div></td></tr>
+              <% } %>
+              <% payments.forEach(p => { %>
+                <tr>
+                  <td><%= fmtDateTime(p.paid_at) %></td>
+                  <td><strong><%= p.member_name %></strong><div class="small muted"><%= p.phone %></div></td>
+                  <td><%= p.cycle_name %></td>
+                  <td><%= fmtMoney(p.amount) %></td>
+                  <td style="text-transform:capitalize;"><%= p.method %></td>
+                  <td class="small muted"><%= p.reference %></td>
+                  <td><span class="badge badge-<%= p.status %>"><%= p.status %></span></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  (function () {
+    const memberSelect = document.getElementById('user_id');
+    const membershipSelect = document.getElementById('membership_id');
+    if (!memberSelect || !membershipSelect) return;
+    memberSelect.addEventListener('change', async function () {
+      const userId = this.value;
+      membershipSelect.innerHTML = '<option value="">Loading...</option>';
+      if (!userId) { membershipSelect.innerHTML = '<option value="">Select a member first...</option>'; return; }
+      try {
+        const res = await fetch('/admin/api/member-memberships/' + encodeURIComponent(userId));
+        const rows = await res.json();
+        if (!rows.length) { membershipSelect.innerHTML = '<option value="">No cycle found for this member</option>'; return; }
+        membershipSelect.innerHTML = rows.map(r => {
+          const due = r.next_due_date ? (' — next due ' + r.next_due_date) : ' — no pending due';
+          return '<option value="' + r.id + '">' + r.cycle_name + ' (' + r.frequency + ', NGN ' + Number(r.amount).toLocaleString() + ')' + due + '</option>';
+        }).join('');
+      } catch (e) {
+        membershipSelect.innerHTML = '<option value="">Could not load cycles</option>';
+      }
+    });
+  })();
+</script>
+<%- include('../partials/foot') %>

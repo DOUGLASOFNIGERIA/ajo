@@ -1,0 +1,104 @@
+<%- include('../partials/head') %>
+<div class="app-shell">
+  <%- include('../partials/admin_sidebar', { active: 'plans' }) %>
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1 class="page-title">Contribution plans</h1>
+        <p class="page-subtitle">Define how much members contribute and how often.</p>
+      </div>
+    </div>
+    <div class="content">
+      <%- include('../partials/flash') %>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Create plan</h2>
+              <p class="card-subtitle">A plan is reused when creating cycles.</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <form action="/admin/plans" method="POST">
+              <div class="form-group">
+                <label for="name">Plan name</label>
+                <input class="form-control" id="name" name="name" placeholder="e.g. Monthly 10k" required>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="amount">Amount per contribution (NGN)</label>
+                  <input class="form-control" id="amount" name="amount" type="number" min="1" step="0.01" required>
+                </div>
+                <div class="form-group">
+                  <label for="frequency">Frequency</label>
+                  <select class="form-control" id="frequency" name="frequency" required>
+                    <option value="weekly">Weekly</option>
+                    <option value="monthly" selected>Monthly</option>
+                    <option value="daily">Daily</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="duration_count">Number of contributions</label>
+                  <input class="form-control" id="duration_count" name="duration_count" type="number" min="1" step="1" placeholder="e.g. 12" required>
+                  <div class="form-hint">How many payments each member makes in this plan.</div>
+                </div>
+                <div class="form-group">
+                  <label for="description">Description (optional)</label>
+                  <input class="form-control" id="description" name="description" placeholder="Short note">
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary">Create plan</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Existing plans</h2>
+              <p class="card-subtitle">Plans used by cycles cannot be deleted.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Plan</th>
+                  <th>Amount</th>
+                  <th>Schedule</th>
+                  <th>Cycles</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if (plans.length === 0) { %>
+                  <tr><td colspan="5"><div class="empty-state"><div class="empty-title">No plans yet</div><div>Create a plan to start a contribution cycle.</div></div></td></tr>
+                <% } %>
+                <% plans.forEach(p => { %>
+                  <tr>
+                    <td>
+                      <strong><%= p.name %></strong>
+                      <% if (p.description) { %><div class="small muted"><%= p.description %></div><% } %>
+                    </td>
+                    <td><%= fmtMoney(p.amount) %></td>
+                    <td><%= p.duration_count %> <%= p.frequency %></td>
+                    <td><%= p.cycle_count %></td>
+                    <td class="text-right">
+                      <form action="/admin/plans/<%= p.id %>/delete" method="POST" style="margin:0;" onsubmit="return confirm('Delete this plan?');">
+                        <button type="submit" class="btn btn-sm btn-danger" <%= p.cycle_count > 0 ? 'disabled' : '' %>>Delete</button>
+                      </form>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<%- include('../partials/foot') %>
