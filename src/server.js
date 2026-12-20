@@ -28,6 +28,19 @@ const app = express();
 // Vercel terminates TLS at the edge; trust the proxy so secure cookies work.
 app.set('trust proxy', 1);
 
+// Normalize sloppy URLs (trailing spaces, repeated slashes) before routing,
+// e.g. "/member%20" copied from a chat becomes "/member".
+app.use((req, res, next) => {
+  let decoded = req.path;
+  try { decoded = decodeURIComponent(req.path); } catch (e) {}
+  const cleaned = decoded.replace(/\s+$/g, '').replace(/\/{2,}/g, '/');
+  if (cleaned !== decoded && cleaned.startsWith('/')) {
+    const qs = req.url.split('?')[1];
+    return res.redirect(308, encodeURI(cleaned) + (qs ? '?' + qs : ''));
+  }
+  next();
+});
+
 // Express 4 does not catch rejected promises from async handlers.
 const asyncHandler = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 for (const method of ['get', 'post', 'put', 'delete', 'patch', 'use']) {
@@ -1275,7 +1288,14 @@ app.get('/api/gateway/moniepoint/webhook', (req, res) => res.status(405).json({ 
 app.get('/admin/*', requireAdmin, (req, res) => res.redirect('/admin'));
 app.get('/member/*', requireMember, (req, res) => res.redirect('/member'));
 
+// Wrong HTTP method on a known page: say so instead of a bare 404.
+app.all(['/member', '/admin'], (req, res) => {
+  res.status(405).json({ ok: false, error: `Use GET for ${req.path}.` });
+});
+
 app.use((req, res) => {
+  // Never let a stale 404 stick in the browser or at the edge.
+  res.set('Cache-Control', 'no-store');
   res.status(404).render('error', {
     title: 'Page not found',
     message: 'The page you requested could not be found.',
@@ -1286,6 +1306,7 @@ app.use((req, res) => {
 
 app.use((err, req, res, next) => {
   console.error(err);
+  res.set('Cache-Control', 'no-store');
   res.status(500).render('error', { title: 'Something went wrong', message: 'An unexpected error occurred. Please try again.', appName: 'Ajo' });
 });
 

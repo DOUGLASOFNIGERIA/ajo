@@ -21,7 +21,7 @@
       <div class="grid grid-4">
         <div class="card stat-card">
           <div class="card-body">
-            <div class="stat-icon">&#9679;</div>
+            <div class="stat-icon"><%- include('../partials/icon', { name: 'users', size: 20 }) %></div>
             <div class="stat-label">Total members</div>
             <div class="stat-value"><%= totals.member_count %></div>
             <div class="stat-meta"><%= totals.active_cycles %> active cycle(s)</div>
@@ -29,7 +29,7 @@
         </div>
         <div class="card stat-card">
           <div class="card-body">
-            <div class="stat-icon gold">&#8358;</div>
+            <div class="stat-icon gold"><%- include('../partials/icon', { name: 'naira', size: 20 }) %></div>
             <div class="stat-label">Expected contributions</div>
             <div class="stat-value emerald"><%= fmtMoney(totals.expected) %></div>
             <div class="stat-meta">Across all schedules</div>
@@ -37,7 +37,7 @@
         </div>
         <div class="card stat-card">
           <div class="card-body">
-            <div class="stat-icon soft">&#10003;</div>
+            <div class="stat-icon soft"><%- include('../partials/icon', { name: 'check', size: 20 }) %></div>
             <div class="stat-label">Total received</div>
             <div class="stat-value" style="color:#1f7a57;"><%= fmtMoney(totals.received) %></div>
             <div class="stat-meta">Confirmed payments</div>
@@ -45,7 +45,7 @@
         </div>
         <div class="card stat-card">
           <div class="card-body">
-            <div class="stat-icon" style="background:#fdeeee;color:#b84a4a;">&#9888;</div>
+            <div class="stat-icon" style="background:#fdeeee;color:#b84a4a;"><%- include('../partials/icon', { name: 'alert', size: 20 }) %></div>
             <div class="stat-label">Outstanding balance</div>
             <div class="stat-value" style="color:#b84a4a;"><%= fmtMoney(totals.outstanding) %></div>
             <div class="stat-meta"><%= completedMembers %> member(s) fully paid</div>

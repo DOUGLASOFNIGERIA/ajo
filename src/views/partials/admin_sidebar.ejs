@@ -1,26 +1,26 @@
 <div class="mobile-bar">
-  <button type="button" class="mobile-menu-btn" id="menuToggle" aria-controls="appSidebar" aria-expanded="false" aria-label="Open menu">&#9776;</button>
-  <div class="mobile-brand">Ajo</div>
+  <button type="button" class="mobile-menu-btn" id="menuToggle" aria-controls="appSidebar" aria-expanded="false" aria-label="Open menu"><%- include('icon', { name: 'menu', size: 20 }) %></button>
+  <div class="mobile-brand"><span class="mobile-logo"><%- include('logo') %></span>Ajo</div>
   <div class="mobile-bar-spacer"></div>
   <div class="mobile-user"><%= currentUser.name %></div>
 </div>
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 <aside class="sidebar" id="appSidebar">
   <div class="brand">
-    <div class="brand-mark">A</div>
+    <div class="brand-mark"><%- include('logo') %></div>
     <div>
       <div class="brand-name">Ajo</div>
       <div class="brand-tag">Contribution Manager</div>
     </div>
   </div>
   <nav class="nav">
-    <a href="/admin" class="<%= active === 'dashboard' ? 'active' : '' %>"><span class="nav-icon">&#9632;</span> Dashboard</a>
-    <a href="/admin/members" class="<%= active === 'members' ? 'active' : '' %>"><span class="nav-icon">&#9679;</span> Members</a>
-    <a href="/admin/plans" class="<%= active === 'plans' ? 'active' : '' %>"><span class="nav-icon">&#9670;</span> Plans</a>
-    <a href="/admin/cycles" class="<%= active === 'cycles' ? 'active' : '' %>"><span class="nav-icon">&#8634;</span> Cycles</a>
-    <a href="/admin/payments" class="<%= active === 'payments' ? 'active' : '' %>"><span class="nav-icon">&#8358;</span> Payments</a>
-    <a href="/admin/notifications" class="<%= active === 'notifications' ? 'active' : '' %>"><span class="nav-icon">&#9993;</span> Notifications</a>
-    <a href="/admin/settings" class="<%= active === 'settings' ? 'active' : '' %>"><span class="nav-icon">&#9881;</span> Settings</a>
+    <a href="/admin" class="<%= active === 'dashboard' ? 'active' : '' %>"><span class="nav-icon"><%- include('icon', { name: 'dashboard', size: 17 }) %></span> Dashboard</a>
+    <a href="/admin/members" class="<%= active === 'members' ? 'active' : '' %>"><span class="nav-icon"><%- include('icon', { name: 'users', size: 17 }) %></span> Members</a>
+    <a href="/admin/plans" class="<%= active === 'plans' ? 'active' : '' %>"><span class="nav-icon"><%- include('icon', { name: 'layers', size: 17 }) %></span> Plans</a>
+    <a href="/admin/cycles" class="<%= active === 'cycles' ? 'active' : '' %>"><span class="nav-icon"><%- include('icon', { name: 'refresh', size: 17 }) %></span> Cycles</a>
+    <a href="/admin/payments" class="<%= active === 'payments' ? 'active' : '' %>"><span class="nav-icon"><%- include('icon', { name: 'naira', size: 17 }) %></span> Payments</a>
+    <a href="/admin/notifications" class="<%= active === 'notifications' ? 'active' : '' %>"><span class="nav-icon"><%- include('icon', { name: 'bell', size: 17 }) %></span> Notifications</a>
+    <a href="/admin/settings" class="<%= active === 'settings' ? 'active' : '' %>"><span class="nav-icon"><%- include('icon', { name: 'settings', size: 17 }) %></span> Settings</a>
   </nav>
   <div class="sidebar-footer">
     <div>

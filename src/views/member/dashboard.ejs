@@ -33,25 +33,25 @@
 
       <div class="grid grid-4 section-gap" style="margin-top:18px;">
         <div class="card stat-card reveal"><div class="card-body">
-          <div class="stat-icon gold">&#8358;</div>
+          <div class="stat-icon gold"><%- include('../partials/icon', { name: 'naira', size: 20 }) %></div>
           <div class="stat-label">Expected total</div>
           <div class="stat-value emerald"><%= fmtMoney(totals.expected) %></div>
           <div class="stat-meta">Across your active cycles</div>
         </div></div>
         <div class="card stat-card reveal"><div class="card-body">
-          <div class="stat-icon soft">&#10003;</div>
+          <div class="stat-icon soft"><%- include('../partials/icon', { name: 'check', size: 20 }) %></div>
           <div class="stat-label">Total paid</div>
           <div class="stat-value" style="color:#1f7a57;"><%= fmtMoney(totals.paid) %></div>
           <div class="stat-meta">Confirmed contributions</div>
         </div></div>
         <div class="card stat-card reveal"><div class="card-body">
-          <div class="stat-icon" style="background:#fdeeee;color:#b84a4a;">&#9888;</div>
+          <div class="stat-icon" style="background:#fdeeee;color:#b84a4a;"><%- include('../partials/icon', { name: 'alert', size: 20 }) %></div>
           <div class="stat-label">Outstanding balance</div>
           <div class="stat-value" style="color:#b84a4a;"><%= fmtMoney(totals.outstanding) %></div>
           <div class="stat-meta">Amount remaining</div>
         </div></div>
         <div class="card stat-card reveal"><div class="card-body">
-          <div class="stat-icon">&#9670;</div>
+          <div class="stat-icon"><%- include('../partials/icon', { name: 'calendar', size: 20 }) %></div>
           <div class="stat-label">Next payment</div>
           <div class="stat-value" style="font-size:22px;"><%= nextPayment ? fmtDate(nextPayment.due_date) : 'None' %></div>
           <div class="stat-meta"><%= nextPayment ? fmtMoney(nextPayment.amount_due - nextPayment.amount_paid) + ' due' : 'You are all caught up' %></div>

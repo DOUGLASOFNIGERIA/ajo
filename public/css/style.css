@@ -258,6 +258,17 @@ tr:hover td { background: #fbf7f8; }
 .login-brand p { margin: 6px 0 0; color: #6a7775; font-size: 14px; }
 .login-footer { margin-top: 20px; text-align: center; font-size: 12px; color: #7a8684; }
 
+/* Icons & logo */
+.icon { display: inline-block; vertical-align: middle; flex-shrink: 0; }
+.logo-mark { display: block; }
+.brand-mark .logo-mark { width: 30px; height: 30px; }
+.login-mark .logo-mark { width: 42px; height: 42px; }
+.mobile-logo { display: inline-flex; width: 22px; height: 22px; margin-right: 7px; vertical-align: -5px; }
+.nav .nav-icon { display: inline-flex; align-items: center; justify-content: center; }
+.mobile-menu-btn { padding: 0; }
+.mobile-menu-btn .icon { pointer-events: none; }
+.stat-icon .icon { display: block; }
+
 /* Notifications list */
 .notif-list { list-style: none; margin: 0; padding: 0; }
 .notif-item { padding: 16px 22px; border-bottom: 1px solid #efe3e5; display: flex; gap: 14px; align-items: flex-start; }
