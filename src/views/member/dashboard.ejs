@@ -14,7 +14,7 @@
     <div class="content">
       <%- include('../partials/flash') %>
 
-      <div class="card reveal" style="border-color:#d8e8df;background:linear-gradient(135deg,#ffffff 0%,#f3faf6 100%);">
+      <div class="card reveal" style="border-color:#ead2d8;background:linear-gradient(135deg,#ffffff 0%,#fbf3f5 100%);">
         <div class="card-body" style="padding:18px 22px;">
           <div class="flex-between" style="align-items:center;flex-wrap:wrap;gap:16px;">
             <div>
@@ -208,7 +208,7 @@ document.querySelectorAll('form[id^="pay-form-"]').forEach(function(form){
       if (!res.ok || !data.ok) throw new Error(data.error || 'Could not initialize payment.');
       const lat = data.provider ? ' <span class="small muted">(provider ' + data.provider.latencyMs + 'ms)</span>' : '';
       out.innerHTML =
-        '<div style="margin-top:10px;padding:12px;border:1px solid #d8e8df;border-radius:10px;background:#f6fbf8;">' +
+        '<div style="margin-top:10px;padding:12px;border:1px solid #ead2d8;border-radius:10px;background:#fbf4f6;">' +
           '<div style="font-size:12px;font-weight:800;color:var(--emerald);letter-spacing:.5px;">TRANSFER DETAILS</div>' +
           '<div style="margin-top:6px;font-weight:800;color:var(--charcoal);font-size:18px;">' + data.bank.accountNumber + '</div>' +
           '<div class="small muted">' + data.bank.name + ' &middot; ' + data.bank.accountName + '</div>' +

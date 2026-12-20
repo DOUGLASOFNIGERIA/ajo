@@ -1244,14 +1244,39 @@ app.get('/api/gateway/stream', requireAuth, async (req, res) => {
   req.on('close', () => { clearInterval(heartbeat); unsubscribe(); });
 });
 
-// ---------- FALLBACK ----------
+// ---------- FRIENDLY ALIASES & FALLBACKS ----------
+// Common/legacy URLs redirect instead of showing "Page not found".
+app.get('/favicon.ico', (req, res) => res.redirect(301, '/favicon.svg'));
+app.get('/health', (req, res) => res.json({ ok: true, app: 'Ajo' }));
+app.get('/home', (req, res) => res.redirect('/'));
+app.get('/dashboard', (req, res) => {
+  if (!req.session.user) return res.redirect('/login');
+  return res.redirect(req.session.user.role === 'admin' ? '/admin' : '/member');
+});
+app.get('/admin/dashboard', requireAdmin, (req, res) => res.redirect('/admin'));
+app.get('/member/dashboard', requireMember, (req, res) => res.redirect('/member'));
+app.get('/profile', (req, res) => {
+  if (!req.session.user) return res.redirect('/login');
+  return res.redirect(req.session.user.role === 'admin' ? '/admin/settings' : '/member/profile');
+});
+app.get('/notifications', (req, res) => {
+  if (!req.session.user) return res.redirect('/login');
+  return res.redirect(req.session.user.role === 'admin' ? '/admin/notifications' : '/member/notifications');
+});
+// Logout works from a plain link as well as the POST form.
+app.get('/logout', (req, res) => req.session.destroy(() => res.redirect('/login')));
+
+// Webhook URLs are POST-only; explain that instead of a bare 404.
+app.get('/api/payments/webhook', (req, res) => res.status(405).json({ ok: false, error: 'This webhook accepts POST only.' }));
+app.get('/api/gateway/moniepoint/webhook', (req, res) => res.status(405).json({ ok: false, error: 'This webhook accepts POST only.' }));
+
 app.use((req, res) => {
-  res.status(404).render('error', { title: 'Not found', message: 'The page you requested could not be found.', appName: 'Ajo' });
+  res.status(404).render('error', { title: 'Page not found', message: 'The page you requested could not be found.', appName: 'Ajo' });
 });
 
 app.use((err, req, res, next) => {
   console.error(err);
-  res.status(500).render('error', { title: 'Error', message: 'Something went wrong. Please try again.', appName: 'Ajo' });
+  res.status(500).render('error', { title: 'Something went wrong', message: 'An unexpected error occurred. Please try again.', appName: 'Ajo' });
 });
 
 const port = Number(process.env.PORT || 3000);
