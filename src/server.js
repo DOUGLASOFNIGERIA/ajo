@@ -543,13 +543,13 @@ app.post('/admin/members/new', requireAdmin, async (req, res) => {
 
 app.get('/admin/members/:id/edit', requireAdmin, async (req, res) => {
   const member = await get("SELECT * FROM users WHERE id=? AND role='member'", [req.params.id]);
-  if (!member) return res.status(404).render('error', { title: 'Not found', message: 'Member not found.' });
+  if (!member) return res.status(404).render('error', { title: 'Not found', message: 'Member not found.', requestedPath: req.originalUrl });
   res.render('admin/member_form', { title: 'Edit Member', member, error: null });
 });
 
 app.post('/admin/members/:id/edit', requireAdmin, async (req, res) => {
   const member = await get("SELECT * FROM users WHERE id=? AND role='member'", [req.params.id]);
-  if (!member) return res.status(404).render('error', { title: 'Not found', message: 'Member not found.' });
+  if (!member) return res.status(404).render('error', { title: 'Not found', message: 'Member not found.', requestedPath: req.originalUrl });
   const { name, phone, email, password } = req.body;
   try {
     if (!name || !phone) throw new Error('Name and phone are required.');
@@ -576,7 +576,7 @@ app.post('/admin/members/:id/delete', requireAdmin, async (req, res) => {
 
 app.get('/admin/members/:id', requireAdmin, async (req, res) => {
   const member = await get("SELECT * FROM users WHERE id=? AND role='member'", [req.params.id]);
-  if (!member) return res.status(404).render('error', { title: 'Not found', message: 'Member not found.' });
+  if (!member) return res.status(404).render('error', { title: 'Not found', message: 'Member not found.', requestedPath: req.originalUrl });
   const memberships = await q(`
     SELECT m.*, c.name as cycle_name, c.status as cycle_status, c.start_date, p.name as plan_name, p.amount as plan_amount, p.frequency, p.duration_count
     FROM memberships m
@@ -662,7 +662,7 @@ app.post('/admin/cycles', requireAdmin, async (req, res) => {
 
 app.get('/admin/cycles/:id', requireAdmin, async (req, res) => {
   const data = await getCycleProgress(req.params.id);
-  if (!data) return res.status(404).render('error', { title: 'Not found', message: 'Cycle not found.' });
+  if (!data) return res.status(404).render('error', { title: 'Not found', message: 'Cycle not found.', requestedPath: req.originalUrl });
   const allMembers = await q("SELECT id, name, phone FROM users WHERE role='member' ORDER BY name");
   const memberIds = new Set(data.members.map(m => m.user_id));
   const availableMembers = allMembers.filter(m => !memberIds.has(m.id));
@@ -683,7 +683,7 @@ app.post('/admin/cycles/:id/status', requireAdmin, async (req, res) => {
 
 app.post('/admin/cycles/:id/add-member', requireAdmin, async (req, res) => {
   const cycle = await get('SELECT * FROM cycles WHERE id=?', [req.params.id]);
-  if (!cycle) return res.status(404).render('error', { title: 'Not found', message: 'Cycle not found.' });
+  if (!cycle) return res.status(404).render('error', { title: 'Not found', message: 'Cycle not found.', requestedPath: req.originalUrl });
   const { user_id, payout_position } = req.body;
   try {
     const info = await dbRun('INSERT INTO memberships (user_id, cycle_id, payout_position) VALUES (?,?,?)',
@@ -1270,8 +1270,18 @@ app.get('/logout', (req, res) => req.session.destroy(() => res.redirect('/login'
 app.get('/api/payments/webhook', (req, res) => res.status(405).json({ ok: false, error: 'This webhook accepts POST only.' }));
 app.get('/api/gateway/moniepoint/webhook', (req, res) => res.status(405).json({ ok: false, error: 'This webhook accepts POST only.' }));
 
+// Unknown pages inside a signed-in section return to its dashboard instead
+// of stranding the user on "Page not found".
+app.get('/admin/*', requireAdmin, (req, res) => res.redirect('/admin'));
+app.get('/member/*', requireMember, (req, res) => res.redirect('/member'));
+
 app.use((req, res) => {
-  res.status(404).render('error', { title: 'Page not found', message: 'The page you requested could not be found.', appName: 'Ajo' });
+  res.status(404).render('error', {
+    title: 'Page not found',
+    message: 'The page you requested could not be found.',
+    requestedPath: req.originalUrl,
+    appName: 'Ajo'
+  });
 });
 
 app.use((err, req, res, next) => {
